@@ -40,4 +40,6 @@ In a second terminal, run `./target/release/agentmux project list`. A new instal
 
 ## Releases
 
-The [release workflow](.github/workflows/release.yml) builds and tests AgentMux for macOS and Linux on ARM64 and x86-64. Push a version tag such as `v0.1.0` that matches the workspace version in `Cargo.toml` to publish the four single-binary archives and `SHA256SUMS`. Run the workflow manually to verify the same builds before tagging.
+The [release workflow](.github/workflows/release.yml) builds and tests AgentMux for macOS and Linux on ARM64 and x86-64. Push a version tag such as `v0.1.0` that matches the workspace version in `Cargo.toml` to publish one executable per target and `SHA256SUMS`. Run the workflow manually to verify the same builds before tagging.
+
+Download the executable for your platform and mark it executable before running it. For example, on Apple silicon, run `chmod +x agentmux-v0.1.0-aarch64-apple-darwin` after downloading it.

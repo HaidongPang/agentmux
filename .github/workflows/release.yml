@@ -57,7 +57,7 @@ jobs:
         run: rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --target "$TARGET" --no-self-update
       - name: Test
         run: cargo +"$RUST_TOOLCHAIN" test --locked --release --workspace --target "$TARGET"
-      - name: Package
+      - name: Stage release executable
         run: |
           cargo +"$RUST_TOOLCHAIN" build --locked --release --bin agentmux --target "$TARGET"
           binary="target/$TARGET/release/agentmux"
@@ -69,15 +69,13 @@ jobs:
           fi
 
           mkdir -p "$RUNNER_TEMP/release-assets"
-          install -m 755 "$binary" "$RUNNER_TEMP/agentmux"
-          tar -czf "$RUNNER_TEMP/release-assets/agentmux-v$version-$TARGET.tar.gz" -C "$RUNNER_TEMP" agentmux
+          install -m 755 "$binary" "$RUNNER_TEMP/release-assets/agentmux-v$version-$TARGET"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'push'
         with:
           name: agentmux-${{ matrix.target }}
-          path: ${{ runner.temp }}/release-assets/*.tar.gz
+          path: ${{ runner.temp }}/release-assets/agentmux-*
           if-no-files-found: error
-          compression-level: 0
 
   publish:
     if: github.event_name == 'push' && github.ref_type == 'tag'
@@ -97,15 +95,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          archives=(./agentmux-"$GITHUB_REF_NAME"-*.tar.gz)
-          if [[ "${#archives[@]}" != 4 ]]; then
-            echo "Expected four release archives." >&2
+          executables=(./agentmux-"$GITHUB_REF_NAME"-*)
+          if [[ "${#executables[@]}" != 4 ]]; then
+            echo "Expected four release executables." >&2
             exit 1
           fi
-          sha256sum "${archives[@]}" > SHA256SUMS
+          sha256sum "${executables[@]}" > SHA256SUMS
 
           options=(--verify-tag --generate-notes --title "AgentMux $GITHUB_REF_NAME")
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then
             options+=(--prerelease)
           fi
-          gh release create "$GITHUB_REF_NAME" "${archives[@]}" SHA256SUMS "${options[@]}"
+          gh release create "$GITHUB_REF_NAME" "${executables[@]}" SHA256SUMS "${options[@]}"
