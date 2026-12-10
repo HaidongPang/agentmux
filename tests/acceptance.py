@@ -1,6 +1,7 @@
 """Run against the built executable. Only the ACP backend is a test double."""
 
 import concurrent.futures
+from contextlib import closing
 import http.client
 import json
 import os
@@ -179,6 +180,7 @@ class Acceptance(unittest.TestCase):
         cls.http = f"http://127.0.0.1:{cls.port}"
         cls.https = f"https://127.0.0.1:{cls.tlsport}"
         cls.log = cls.root / "peer.jsonl"
+        cls.daemon_log = cls.root / "daemon.log"
         subprocess.run(
             [
                 "openssl",
@@ -308,13 +310,12 @@ inbound_credential_ref = "env:AMX_TEST_RELAY"
 
     @classmethod
     def start(cls):
-        cls.daemon = subprocess.Popen(
-            [BIN, "daemon"], env=cls.env, stderr=subprocess.PIPE, text=True
-        )
+        with cls.daemon_log.open("ab") as log:
+            cls.daemon = subprocess.Popen([BIN, "daemon"], env=cls.env, stderr=log)
 
         def ready():
             if cls.daemon.poll() is not None:
-                raise AssertionError(cls.daemon.stderr.read())
+                raise AssertionError(cls.daemon_log.read_text(errors="replace"))
             return cls.sock.exists() and cls.invoke("project", "list").returncode == 0
 
         wait_for(ready)
@@ -335,7 +336,9 @@ inbound_credential_ref = "env:AMX_TEST_RELAY"
     @classmethod
     def cli(cls, *args, remote=False, cwd=None):
         res = cls.invoke(*args, remote=remote, cwd=cwd)
-        assert res.returncode == 0, res.stderr
+        assert res.returncode == 0, (
+            res.stderr + cls.daemon_log.read_text(errors="replace")[-2400:]
+        )
         return json.loads(res.stdout)
 
     def calls(self, **fields):
@@ -612,7 +615,8 @@ inbound_credential_ref = "env:AMX_TEST_RELAY"
         self.cli("session", "resume", s)
         self.send(s, "blocked", "blocked")
         self.assertNotIn("blocked", dispatched())
-        with sqlite3.connect(self.data / "agentmux.db") as db:
+        database = (self.data / "agentmux.db").as_uri()
+        with closing(sqlite3.connect(f"{database}?mode=ro", uri=True)) as db:
             self.assertEqual(
                 [
                     x[0]
@@ -1090,7 +1094,8 @@ inbound_credential_ref = "env:AMX_TEST_RELAY"
         self.assertNotEqual(borrowed.returncode, 0)
         self.assertIn("belongs to a managed workspace root", borrowed.stderr)
         # Nothing was recorded and no agent started for a refused request.
-        with sqlite3.connect(self.data / "agentmux.db") as db:
+        database = (self.data / "agentmux.db").as_uri()
+        with closing(sqlite3.connect(f"{database}?mode=ro", uri=True)) as db:
             self.assertEqual(
                 db.execute(
                     "SELECT count(*) FROM works WHERE request_key LIKE 'refused-%'"
