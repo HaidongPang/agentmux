@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgentMux session</title>
+  <!-- STYLE -->
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="title">Session</h1>
+      <p id="state" class="muted" aria-live="polite"></p>
+    </div>
+    <button id="refresh" disabled>Refresh</button>
+  </header>
+  <ul id="messages"></ul>
+  <section id="questions" aria-label="Pending interactions"></section>
+  <form id="send" hidden>
+    <input id="message" aria-label="Message" required>
+    <button id="submit" type="button">Send</button>
+  </form>
+  <p id="feedback" role="status"></p>
+  <!-- SCRIPT -->
+</body>
+</html>

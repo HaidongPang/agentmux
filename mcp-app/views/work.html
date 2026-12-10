@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgentMux Work</title>
+  <!-- STYLE -->
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="title">Work</h1>
+      <p id="project" class="muted"></p>
+    </div>
+    <div class="actions">
+      <span id="state" class="status" aria-live="polite"></span>
+      <button id="refresh" disabled>Refresh</button>
+    </div>
+  </header>
+  <main id="details" hidden>
+    <p id="workspace" class="muted workspace"></p>
+    <section class="summary" aria-labelledby="result-heading">
+      <h2 id="result-heading">Conclusion</h2>
+      <p id="result"></p>
+      <p id="result-scope" class="muted"></p>
+    </section>
+    <section class="members" aria-labelledby="members-heading">
+      <h2 id="members-heading">Members</h2>
+      <p id="member-note" class="muted"></p>
+      <ul id="members" class="member-list"></ul>
+    </section>
+  </main>
+  <p id="feedback" role="status"></p>
+  <!-- SCRIPT -->
+</body>
+</html>

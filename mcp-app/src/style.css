@@ -1,0 +1,52 @@
+:root {
+  color-scheme: light dark;
+  font: 14px/1.45 system-ui, sans-serif;
+  color: var(--color-text-primary, CanvasText);
+  background: var(--color-background-primary, Canvas);
+  --border: var(--color-border-primary, color-mix(in srgb, CanvasText 20%, transparent));
+  --muted: var(--color-text-secondary, color-mix(in srgb, CanvasText 72%, Canvas));
+  --surface: var(--color-background-secondary, color-mix(in srgb, CanvasText 4%, Canvas));
+}
+
+[hidden] { display: none !important; }
+body { margin: 0; padding: 16px; max-width: 56rem; }
+header, .actions, .member-heading { display: flex; align-items: center; gap: 0.7rem; }
+header { justify-content: space-between; margin-bottom: 0.65rem; }
+h1, h2, p { margin: 0; overflow-wrap: anywhere; }
+h1 { font-size: 1.2rem; }
+h2 { font-size: 0.95rem; }
+section { margin-block: 0.9rem; }
+.status, .delivery { color: var(--muted); white-space: nowrap; font-size: 0.8rem; }
+.status:not(:empty) { padding: 0.16rem 0.55rem; border: 1px solid var(--border); border-radius: 999px; }
+.status[data-state="active"] { color: light-dark(#216446, #94d9b6); }
+.muted, #feedback { color: var(--muted); font-size: 0.9rem; }
+#feedback { margin-top: 0.55rem; }
+
+.summary, .members { border: 1px solid var(--border); border-radius: 0.65rem; padding: 0.75rem; }
+.summary { background: var(--surface); }
+.summary h2 { margin-bottom: 0.35rem; }
+.summary p { white-space: pre-wrap; }
+.workspace { overflow-wrap: anywhere; }
+.member-list { list-style: none; padding: 0; margin: 0.4rem 0 0; }
+.member { padding-block: 0.48rem; border-block-end: 1px solid var(--border); }
+.member:last-child { border-block-end: 0; }
+.member strong { overflow-wrap: anywhere; }
+.member-heading { justify-content: space-between; align-items: baseline; }
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+  background: var(--color-background-primary, Canvas);
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  padding: 0.32rem 0.6rem;
+}
+button { cursor: pointer; }
+button:disabled { opacity: 0.55; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid Highlight; }
+fieldset { margin: 0.65rem 0; padding: 0.65rem; border: 1px solid var(--border); }
+form, label { display: grid; gap: 0.48rem; }
+.actions { flex-wrap: wrap; }
+#send { grid-template-columns: minmax(0, 1fr) auto; }
+#messages { padding-left: 1.25rem; }
+#messages li { margin-block: 0.45rem; white-space: pre-wrap; overflow-wrap: anywhere; }

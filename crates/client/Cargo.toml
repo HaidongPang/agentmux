@@ -1,0 +1,37 @@
+[package]
+name = "agentmux-client"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+agentmux-core.workspace = true
+agentmux-sdk = { path = "../sdk" }
+anyhow.workspace = true
+axum.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+tokio.workspace = true
+clap = { version = "4.5", features = ["derive"] }
+toml = "0.9"
+url = { version = "2", features = ["serde"] }
+if-addrs = "0.14"
+rmcp = { version = "=3.11.0", features = ["server", "transport-io", "transport-streamable-http-server"] }
+tower-http = { version = "0.6", features = ["cors"] }
+eventsource-stream = "0.2"
+futures-util = "0.3"
+async-stream = "0.3"
+async-trait = "0.1"
+subtle = "2"
+rpassword = "7"
+jsonwebtoken = { version = "9", default-features = false }
+tracing = "0.1"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", features = ["apple-native"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3", features = ["sync-secret-service", "crypto-rust", "vendored"] }

@@ -1,0 +1,25 @@
+# Local specifications and assistant settings
+/openspec/
+/.agents/
+/.claude/
+/.codex/
+
+# Build output and local dependencies
+/target/
+/dist/
+/mcp-app/node_modules/
+/mcp-app/dist/
+/crates/rest/assets/redoc/redoc.standalone.js
+/docs/management.openapi.json
+__pycache__/
+*.pyc
+.DS_Store
+
+# Local configuration and runtime state
+/.agentmux/
+.env
+.env.*
+!.env.example
+agentmux.db*
+*.sock
+*.log

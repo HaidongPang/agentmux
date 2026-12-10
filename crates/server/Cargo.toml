@@ -1,0 +1,23 @@
+[package]
+name = "agentmux-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+agentmux-core.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rand = "0.8"
+hex.workspace = true
+sha2.workspace = true
+libc = "0.2"
+url = "2"
+tokio.workspace = true
+tokio-util = "0.7"
+futures-util = "0.3"
+async-stream = "0.3"
+async-trait = "0.1"
+jsonschema = "0.37"
+tracing = "0.1"

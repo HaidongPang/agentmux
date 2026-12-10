@@ -1,0 +1,17 @@
+[package]
+name = "agentmux-drivers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+async-trait = "0.1"
+agentmux-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+agent-client-protocol = { version = "=5.4.0", features = ["unstable_protocol_v2"] }
+agent-client-protocol-schema = { version = "=1.19.0", features = ["unstable_protocol_v2"] }
+futures = "0.3"
+tokio-util = { version = "0.7", features = ["codec","rt"] }
+libc = "0.2"

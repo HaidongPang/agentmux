@@ -1,0 +1,15 @@
+[package]
+name = "agentmux-rest"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+agentmux-core.workspace = true
+axum.workspace = true
+serde_json.workspace = true
+utoipa = "=6.0.0"
+utoipa-axum = "=0.3.0"
+futures-util = "0.3"
+tracing = "0.1"
+form_urlencoded = "1"
