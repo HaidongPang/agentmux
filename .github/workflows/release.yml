@@ -40,6 +40,17 @@ jobs:
           node-version: "24"
           cache: npm
           cache-dependency-path: mcp-app/package-lock.json
+      - name: Select OpenSSL for acceptance tests
+        if: runner.os == 'macOS'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          if ! brew list --versions openssl@3 >/dev/null; then
+            brew install openssl@3
+          fi
+          openssl_bin="$(brew --prefix openssl@3)/bin"
+          "$openssl_bin/openssl" version
+          printf '%s\n' "$openssl_bin" >> "$GITHUB_PATH"
       - name: Prepare embedded assets
         run: python3 tooling/prepare-assets.py
       - name: Install Rust toolchain
