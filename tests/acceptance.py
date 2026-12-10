@@ -19,7 +19,8 @@ import urllib.error
 import urllib.request
 
 BIN = sys.argv.pop(1)
-PEER = Path(__file__).resolve().parent / "fixtures" / "agent.py"
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+PEER = FIXTURES / "agent.py"
 RELEASE = subprocess.check_output([BIN, "--version"], text=True).split()[1]
 INIT = {
     "protocolVersion": "2025-11-25",
@@ -185,6 +186,8 @@ class Acceptance(unittest.TestCase):
             [
                 "openssl",
                 "req",
+                "-config",
+                str(FIXTURES / "openssl.cnf"),
                 "-x509",
                 "-newkey",
                 "rsa:2048",
@@ -193,10 +196,8 @@ class Acceptance(unittest.TestCase):
                 "1",
                 "-subj",
                 "/CN=localhost",
-                "-addext",
-                "subjectAltName=IP:127.0.0.1",
-                "-addext",
-                "basicConstraints=critical,CA:FALSE",
+                "-extensions",
+                "localhost_server",
                 "-keyout",
                 str(cls.root / "key.pem"),
                 "-out",

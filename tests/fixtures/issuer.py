@@ -21,10 +21,7 @@ class Issuer:
         tls_key = Path(root) / "issuer-server.key"
         csr = Path(root) / "issuer-server.csr"
         cert = Path(root) / "issuer-server.pem"
-        ext = Path(root) / "issuer-server.ext"
-        ext.write_text(
-            "subjectAltName=IP:127.0.0.1\nbasicConstraints=CA:FALSE\nextendedKeyUsage=serverAuth\n"
-        )
+        config = Path(__file__).resolve().with_name("openssl.cnf")
 
         def openssl(*args):
             subprocess.run(
@@ -33,6 +30,8 @@ class Issuer:
 
         openssl(
             "req",
+            "-config",
+            config,
             "-x509",
             "-newkey",
             "rsa:2048",
@@ -41,8 +40,8 @@ class Issuer:
             "1",
             "-subj",
             "/CN=Fixture CA",
-            "-addext",
-            "basicConstraints=critical,CA:TRUE",
+            "-extensions",
+            "fixture_ca",
             "-keyout",
             ca_key,
             "-out",
@@ -50,6 +49,8 @@ class Issuer:
         )
         openssl(
             "req",
+            "-config",
+            config,
             "-new",
             "-newkey",
             "rsa:2048",
@@ -74,7 +75,9 @@ class Issuer:
             ca_key,
             "-CAcreateserial",
             "-extfile",
-            ext,
+            config,
+            "-extensions",
+            "localhost_server",
             "-out",
             cert,
         )
