@@ -13,6 +13,8 @@ Each platform ships one `agentmux` executable. Machine A runs `agentmux daemon` 
 
 The November 23, 2026 baseline passed **12 binary acceptance scenarios and 7 storage/migration tests** on macOS ARM64 and Debian 12 ARM64. Linux used Rust 1.90 and a release build. macOS also passed `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets --locked -- -D warnings`. Run `cargo test --locked --workspace` to repeat the automated suite. It uses isolated home directories, temporary certificates and separate ACP fixture processes. Current checks for the generated REST SDK appear under [Work collaboration and OpenAPI](#work-collaboration-and-openapi).
 
+The binary acceptance tests require Git and OpenSSL 3 or later on `PATH`.
+
 | Area | Exercise | Evidence |
 | --- | --- | --- |
 | Management and storage | Instance lock, stable IDs, profile revisions and retirement, concurrent idempotency, corrupted payloads, unknown/newer databases and an interrupted initialization. | Schema v1. The implemented migration covers empty database to v1. |
