@@ -1,0 +1,2 @@
+#!/bin/sh
+exec python3 tooling/check_contribution.py commit-message "$1"

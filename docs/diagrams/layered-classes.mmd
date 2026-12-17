@@ -1,0 +1,72 @@
+classDiagram
+    direction TB
+
+    namespace Client {
+        class ClientCommand
+        class McpServer
+        class Remote
+        class GeneratedRestSdk
+    }
+
+    class ManagementApi {
+        <<interface>>
+        +execute(action)
+        +device(operation)
+        +follow_events(query)
+    }
+
+    namespace Server {
+        class Application
+        class Access
+        class Backends
+        class Store
+    }
+
+    class StateRepository {
+        <<interface>>
+        +write_tree(mutation)
+        +claim(attempt)
+    }
+
+    class AgentConnector {
+        <<interface>>
+        +connect(launch) Connected
+    }
+    class AgentBackend {
+        <<interface>>
+        +open()
+        +resume()
+        +prepare_input()
+        +cancel()
+        +answer()
+    }
+
+    namespace Drivers {
+        class AcpConnector
+        class AcpConnection
+        class SessionProtocol {
+            <<interface>>
+        }
+        class V1
+        class V2
+    }
+
+    ClientCommand --> ManagementApi
+    McpServer --> ManagementApi
+    ManagementApi <|.. Remote
+    ManagementApi <|.. Access
+    Remote --> GeneratedRestSdk
+    Application --> Access : bind caller
+
+    Application --> StateRepository
+    StateRepository <|.. Store
+    Application --> Backends
+    Backends --> AgentConnector : connect
+    Backends --> AgentBackend : supervise
+
+    AgentConnector <|.. AcpConnector
+    AgentBackend <|.. AcpConnection
+    AcpConnector ..> AcpConnection : create
+    AcpConnection --> SessionProtocol : translate
+    SessionProtocol <|.. V1
+    SessionProtocol <|.. V2

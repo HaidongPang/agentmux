@@ -1,0 +1,25 @@
+name: Change proposal
+description: Propose a feature, documentation update, or maintenance change.
+title: "Proposal: "
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Problem or goal
+      description: Describe the use case and the outcome you want.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Proposed change
+      description: Describe the behavior or contract that should change.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List the observable results that would confirm the change works.
+    validations:
+      required: true
