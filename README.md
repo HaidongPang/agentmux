@@ -1,46 +1,152 @@
-# AgentMux
+# ![AgentMux](docs/diagrams/agentmux-banner.svg)
 
-AgentMux gives terminal users and MCP hosts access to the same long-lived sessions with ACP agents. Each platform ships one executable, `agentmux`. Run the daemon on the machine where agents should work, then connect from that machine or another device.
+<p align="center">
+  <strong><a href="#architecture">Architecture</a></strong> ·
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="docs/api-map.md">API</a> ·
+  <a href="docs/cli.md#configure-event-subscriptions">Events</a>
+</p>
 
-| Entry point | What it does |
-| --- | --- |
-| `agentmux daemon` | Runs agents and owns sessions, approvals and events. It listens on a local Unix socket and can also listen on HTTP and HTTPS. Each network listener serves MCP tools and App resources at `/mcp`. |
-| `agentmux project list`, `agentmux work create`, `agentmux work …`, `agentmux session …` | Lets a terminal user start Works and manage sessions over the local socket or a specified daemon address. |
-| `agentmux mcp` | Serves MCP over stdio or HTTP. It uses the same daemon connection settings as the management commands. |
+**AgentMux is a message-driven runtime for people and coding agents.** Each **Work** brings a team, a workspace, and a result together under one ID. Clients manage resources through **REST**. The design puts scheduling and delivery behind a single **message bus** inside the daemon.
 
-Install or update the executable with a tool such as mise. On its next start, the daemon reads the schema version of `~/.agentmux/agentmux.db` and completes any required migration before serving requests.
+One Rust binary includes the daemon, CLI, and Model Context Protocol (MCP) server. Agents connect through the Agent Client Protocol (ACP v1 or v2).
 
-For example, a caller can start two independent reviews in chat. After closing the chat, the user can find both sessions in the terminal and answer an approval in one of them. The caller chooses the agents, assigns work and combines the results.
+> [!NOTE]
+> The diagram shows the target architecture. [Version 0.1.0](docs/delivery.md#verified-implementation) supports agent teams, direct messages, project events, and persistent sessions. The unified bus and human members in the tree are planned.
 
-To have an agent look at a checkout as it is now, run `agentmux work create --project demo --agent reviewer --cwd . --text "Review my changes"` inside it. The daemon records a Work, starts the reviewer in that directory and delivers the text through the reviewer's session. A Project can also grant managed Git checkouts to Works that need a directory of their own.
+## Architecture
 
-Run a multi-member Work with `agentmux work create --project demo --spec review.json` and inspect it with `agentmux tree get WORK`. A normalized event can also open or continue a Work according to subscriptions in `daemon.toml`. [Trees and event setup](docs/cli.md#use-a-multi-member-work)
+### How a team shares work
 
-## Run from source
+Imagine that PR #42 limits users to three login attempts. One agent reviews the code. Another checks whether a fourth attempt can slip through.
 
-Build from the project root on macOS or Linux with Rust 1.90 or later, Node.js 24 and Python 3. Prepare the web assets before building the executable. See [CLI and configuration](docs/cli.md) for configuration and database paths.
+| Resource | Role in the review |
+| :--- | :--- |
+| **Project** | Defines the repository, available agents, and workspace policy. |
+| **Work** | Keeps the review under one ID across commits. Use an existing checkout or a [managed Git worktree](docs/cli.md#configure-managed-workspaces). |
+| **Member tree** | Records each reviewer's role and member ID. Today, people act as operators. The design lets people join the tree, exchange messages, and handle approvals alongside agents. |
+| **Session** | Each agent has its own conversation. Both reviewers can use the same configuration and see the same files. |
+| **Result** | The owner or designated reviewer publishes a conclusion. Each new **Entry** starts another round and keeps the previous conclusion visible. |
+
+### How a message reaches one member
+
+The reviewer wants a second opinion. A [direct message](docs/api-map.md#messages-and-tasks) addresses the test agent by its instance ID. The daemon identifies the sender from the authenticated request.
+
+```http
+POST /api/works/{workId}/messages
+Content-Type: application/json
+AgentMux-Expected-Server-Version: 0.1.0
+
+{
+  "recipientId": "{agentInstanceId}",
+  "text": "Can you reproduce a fourth login attempt?",
+  "requestKey": "pr42-check-login-limit"
+}
+```
+
+Only the test agent receives the question. The review stays on the same Entry. A `201 Created` response confirms that the message exists. Read the URL in `Location` to check delivery.
+
+### What the message bus adds
+
+The proposed bus persists every internal message and supports two ways to coordinate work.
+
+- **Synchronous requests** wait for a reply, an error, or a timeout. For example, the Work controller registers a review and returns its ID.
+- **Asynchronous sends** wait for storage confirmation. A worker can then deliver the question to an agent session or a human inbox. The caller can check progress separately.
+
+Today, a [project subscription](docs/cli.md#configure-event-subscriptions) can turn `pull_request.updated` into a new Work or another round of an open review. The planned journal brings external events, Work changes, and session updates into one ordered stream. Readers keep independent cursors. Workers can share a subscription and retry unacknowledged deliveries.
+
+<details>
+<summary><strong>How replay will work</strong></summary>
+
+The daemon will batch writes to SQLite while preserving each ACP update in order. It will assemble live replies in memory and rebuild past replies on demand, avoiding a new copy of the full reply after every chunk. Closing a Work or Session keeps its history. Explicit deletion would remove the messages it owns.
+
+</details>
+
+## Quickstart
+
+### 1. Build from source
+
+On Linux or macOS, run these commands from the repository root with Rust 1.90+, Node.js 24, npm, and Python 3. The review example uses `jq` to capture IDs.
 
 ```sh
 python3 tooling/prepare-assets.py
 cargo build --locked --release
+```
+
+### 2. Register a reviewer
+
+Create `~/.agentmux/` if needed. Add the project below to `~/.agentmux/daemon.toml` and set `root` to the absolute path of your checkout. Install `claude-agent-acp` on the daemon's `PATH` and authenticate it, or [use another ACP agent](docs/cli.md#register-an-agent).
+
+```toml
+[[projects]]
+id = "demo"
+name = "Demo"
+root = "/absolute/path/to/checkout"
+
+[[projects.profiles]]
+id = "claude"
+executable = "claude-agent-acp"
+argv = []
+
+[[projects.agents]]
+id = "reviewer"
+name = "Reviewer"
+profile_id = "claude"
+```
+
+Start the daemon in the first terminal. By default it listens on the local Unix socket at `~/.agentmux/agentmux.sock`.
+
+```sh
 ./target/release/agentmux daemon
 ```
 
-In a second terminal, run `./target/release/agentmux project list`. A new installation has an empty catalog. Configure projects, launch profiles and agents in `~/.agentmux/daemon.toml`, then restart the daemon. Managed Work workspaces need Git on the daemon host.
+### 3. Run the review
 
-| Read | What it covers |
-| --- | --- |
-| [Architecture and layered class diagram](docs/architecture.md) | The three layers, management REST and SDK, MCP entry points, and session ownership. |
-| [REST, CLI and MCP operation map](docs/api-map.md) | Resource operations, matching commands and tools, and the status of each mapping. |
-| [CLI and connection examples](docs/cli.md) | Select a daemon, expose MCP over stdio or HTTP, start Works in an existing or managed workspace, and control sessions from a terminal. |
-| [Session contract](docs/session-contract.md) | Handoff between clients, input acceptance and recovery after a disconnect. |
-| Management OpenAPI | The REST contract served at `/openapi.json` and used to generate the Rust SDK. The daemon renders it with Redoc at `/docs`. [Access the reference](docs/cli.md#open-the-rest-api-reference) |
-| [Delivery and acceptance](docs/delivery.md) | Single-binary distribution, schema migrations, cross-machine operation and recorded test results. |
-| [Project guidelines](AGENTS.md) | Development conventions and verification. |
-| [Contributing](CONTRIBUTING.md) | Branches, commits, issues, pull requests, CI checks and release promotion. |
+Open a second terminal at the AgentMux repository root. Start two instances of `reviewer`, send a question to `Tests`, and follow its session.
 
-## Releases
+```sh
+export PATH="$PWD/target/release:$PATH"
+agentmux project list --project demo
 
-The [release workflow](.github/workflows/release.yml) builds and tests AgentMux for macOS and Linux on ARM64 and x86-64. Tag a commit on `master` with a version such as `v0.1.0` that matches the workspace version in `Cargo.toml`. Push the tag to publish one executable per target and `SHA256SUMS`. Run the workflow manually to verify the same builds before tagging.
+WORK=$(agentmux --json work create --project demo --agent reviewer \
+  --text 'Review the login retry limit in this checkout.' | jq -r .workId)
 
-Download the executable for your platform and mark it executable before running it. For example, on Apple silicon, run `chmod +x agentmux-v0.1.0-aarch64-apple-darwin` after downloading it.
+TESTS=$(agentmux --json tree node create "$WORK" --agent reviewer \
+  --name Tests | jq -r .node.agentInstanceId)
+
+SESSION=$(agentmux --json message create "$WORK" --to "$TESTS" \
+  --text 'Check whether a fourth login attempt is blocked.' \
+  | jq -r .delivery.sessionId)
+
+agentmux tree get "$WORK"
+agentmux session watch "$SESSION"
+```
+
+The tree shows both member IDs. Press **Ctrl+C** to stop watching while the agents continue. You can also [start the whole team from a JSON file](docs/cli.md#use-a-multi-member-work).
+
+<details>
+<summary><strong>Read the same Work through REST or MCP</strong></summary>
+
+From the same terminal, read the review and follow the test agent's session over the local socket.
+
+```sh
+socket="$HOME/.agentmux/agentmux.sock"
+base=http://localhost/api
+curl --unix-socket "$socket" "$base/works/$WORK"
+curl -N --unix-socket "$socket" -H 'Accept: text/event-stream' \
+  "$base/v1/sessions/$SESSION/events"
+```
+
+Configure an MCP host to launch `agentmux mcp --stdio` or [pair a device over HTTPS](docs/cli.md#pair-a-new-device). The daemon also serves `/mcp` on configured network listeners. [Connection options and authentication](docs/cli.md#choose-a-daemon-and-an-mcp-transport)
+
+</details>
+
+## Documentation
+
+| Goal | Guides |
+| :--- | :--- |
+| Operate a team | [CLI and MCP](docs/cli.md) · [Agent trees](docs/agent-tree-api.md) · [Approvals and recovery](docs/session-contract.md) |
+| Build an integration | [REST, CLI, and MCP map](docs/api-map.md) · [OpenAPI and Redoc](docs/cli.md#open-the-rest-api-reference) · [Rust SDK](crates/sdk/) · [Project events](docs/api-map.md#project-events-and-subscriptions) |
+| Explore the implementation | [Current architecture](docs/architecture.md) · [Verification](docs/delivery.md) · [Project guidelines](AGENTS.md) · [Contributing](CONTRIBUTING.md) |
+
+[Release builds](.github/workflows/release.yml) include one binary per target for macOS and Linux on ARM64 and x86-64, plus `SHA256SUMS`.

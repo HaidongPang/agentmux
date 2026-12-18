@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360"
+     role="img" aria-labelledby="title desc">
+  <title id="title">AgentMux</title>
+  <desc id="desc">Target architecture for human and agent collaboration. The REST API routes requests through a single internal message bus to Work, Member and Session controllers.</desc>
+  <style>
+    @media (max-width: 600px) {
+      .icon { display: none; }
+      .label { font-size: 36px; transform: translate(-20px, 4px); }
+    }
+  </style>
+  <defs>
+    <linearGradient id="ink" x2="1" y2=".6">
+      <stop stop-color="#121b30"/>
+      <stop offset="1" stop-color="#07111e"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#137d88" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#137d88" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mint" x2="1" y2="1">
+      <stop stop-color="#a2ffe5"/>
+      <stop offset="1" stop-color="#3fdfcd"/>
+    </linearGradient>
+    <pattern id="pins" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.3" fill="#a4c8e2" opacity=".24"/>
+    </pattern>
+    <linearGradient id="fade">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <mask id="right">
+      <path fill="url(#fade)" d="M440 0h300v360H440z"/>
+      <path fill="white" d="M740 0h540v360H740z"/>
+    </mask>
+    <clipPath id="edge">
+      <rect width="1280" height="360" rx="24"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#edge)" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <rect width="1280" height="360" fill="url(#ink)"/>
+    <ellipse cx="945" cy="163" rx="445" ry="335" fill="url(#light)"/>
+    <rect width="1280" height="360" fill="url(#pins)" mask="url(#right)"/>
+
+    <!-- Multiplexer mark and wordmark -->
+    <g transform="translate(63 88)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="14">
+      <path d="M8 73V17Q8 5 17 14L43 40" stroke="#88aaff"/>
+      <path d="M43 40l26-26Q78 5 78 17V73" stroke="url(#mint)"/>
+      <path d="M30 72l13-13 13 13" stroke="#f7bc79" stroke-width="11"/>
+    </g>
+    <text x="172" y="161" fill="#f5f9ff" font-weight="700" font-size="89" letter-spacing="-4">AgentMux</text>
+    <g fill="#c6d6e9" font-size="34" letter-spacing="-.8">
+      <text x="65" y="227">A message-driven runtime</text>
+      <text x="65" y="272">for people and coding agents.</text>
+    </g>
+
+    <!-- The public boundary, private bus and three resource controllers -->
+    <g transform="translate(-22)" fill="none" stroke-width="3">
+      <path d="M940 0v123" stroke="#7696be"/>
+      <path d="M916 0v52M964 0v52" stroke="#57728e" stroke-dasharray="4 7"/>
+      <path d="M820 159H738Q720 159 720 177v91" stroke="#8faeff"/>
+      <path d="M940 186v82" stroke="#64edcf"/>
+      <path d="M1060 159h82q18 0 18 18v91" stroke="#f5bc7c"/>
+      <path d="M715 213l5 6 5-6M935 213l5 6 5-6M1155 213l5 6 5-6"
+            stroke="#eaf4ff" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M720 295v65M940 295v65M1160 295v65" stroke="#567091" stroke-dasharray="4 7"/>
+    </g>
+    <g transform="translate(-22)" font-size="26" font-weight="600" fill="#f1f6ff" letter-spacing="-.5" text-anchor="middle">
+      <rect x="841" y="32" width="198" height="58" rx="16" fill="#142538" stroke="#68869f" stroke-width="2"/>
+      <path class="icon" d="M875 50c-9 0 0 11-10 11 10 0 1 11 10 11m8-22c9 0 0 11 10 11-10 0-1 11-10 11"
+            fill="none" stroke="#b9d1ec" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text class="label" x="960" y="70">REST API</text>
+
+      <rect x="808" y="118" width="264" height="82" rx="23" fill="#53f4d9" fill-opacity=".12" stroke="#53f4d9" stroke-opacity=".34"/>
+      <rect x="815" y="125" width="250" height="68" rx="17" fill="url(#mint)"/>
+      <path class="icon" d="M840 151h14m-14 8h25m-25 8h9m7 0h9" stroke="#092331" stroke-width="4" stroke-linecap="round"/>
+      <text class="label" x="960" y="168" fill="#081c2b" font-weight="700">Message bus</text>
+
+      <rect x="630" y="245" width="180" height="68" rx="17" fill="#172741" stroke="#789cf1" stroke-width="2"/>
+      <rect x="842" y="245" width="196" height="68" rx="17" fill="#0d3037" stroke="#4bc9b7" stroke-width="2"/>
+      <rect x="1062" y="245" width="196" height="68" rx="17" fill="#2a2628" stroke="#e8ae71" stroke-width="2"/>
+      <g class="icon" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+        <path d="M666 268h11l4 5h13v17h-28z" stroke="#98b7ff"/>
+        <g stroke="#6eefd5">
+          <circle cx="878" cy="273" r="7"/>
+          <path d="M865 291c0-13 26-13 26 0"/>
+        </g>
+        <path d="M1088 270l9 9-9 9m13 0h12" stroke="#ffbf7a"/>
+      </g>
+      <text class="label" x="740" y="288">Work</text>
+      <text class="label" x="960" y="288">Member</text>
+      <text class="label" x="1180" y="288">Session</text>
+    </g>
+  </g>
+</svg>
